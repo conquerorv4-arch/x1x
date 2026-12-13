@@ -1,0 +1,32 @@
+name: Unzip and Commit
+
+on:
+  workflow_dispatch: # Bu, işlemi manuel olarak başlatmamızı sağlar
+  push:
+    paths:
+      - 'A.zip' # Eğer zip dosyası güncellenirse otomatik çalışır
+
+jobs:
+  unzip-and-commit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Değişiklikleri repoya yazma izni
+
+    steps:
+    - name: Repoyu Klonla (Checkout)
+      uses: actions/checkout@v4
+
+    - name: Zip Dosyasını Aç (Unzip)
+      run: |
+        # Zip dosyasını mevcut dizine çıkart
+        unzip -o A.zip -d .
+        # İsteğe bağlı: Zip dosyasını açtıktan sonra silmek isterseniz alttaki satırı açın
+         rm A.zip
+
+    - name: Değişiklikleri Commit'le ve Gönder (Commit and Push)
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -m "A" || echo "Değişiklik yok"
+        git push
